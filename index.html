@@ -987,6 +987,7 @@ body.edit-mode #edit-mode-btn {
           <div class="quickref-item" onclick="showQuickRef('suui')"><span class="quickref-num">5</span><div class="quickref-text"><div class="quickref-title">수의계약 (1인·2인 견적)</div><div class="quickref-desc">2천만원 이하 1인견적 / 초과 2인견적</div></div><span class="quickref-star">☆</span></div>
           <div class="quickref-item" onclick="showQuickRef('jeokga')"><span class="quickref-num">6</span><div class="quickref-text"><div class="quickref-title">견적서 생략 기준</div><div class="quickref-desc">200만원 미만·카드구매 등 견적 생략 가능</div></div><span class="quickref-star">☆</span></div>
           <div class="quickref-item" onclick="showQuickRef('etc')"><span class="quickref-num">7</span><div class="quickref-text"><div class="quickref-title">지출결의서 유형</div><div class="quickref-desc">금액·계약 성격별 결의서 선택</div></div><span class="quickref-star">☆</span></div>
+          <div class="quickref-item" onclick="showQuickRef('prehyup')"><span class="quickref-num" style="background:var(--consult-red);">8</span><div class="quickref-text"><div class="quickref-title">수의계약 사전협의 <span style="color:var(--consult-red);">NEW</span></div><div class="quickref-desc">11.23.~ 맞춤형대장 입력 → 팀장 승인 → 회계과 의뢰</div></div><span class="quickref-star">☆</span></div>
         </div>
       </div>
       <div class="card">
@@ -1229,6 +1230,42 @@ function closeTypeGuide() {
 }
 
 // 실무 빠른 안내 (일상경비·일반지출·계약생략·카드·결의서)
+// ═══════════════════════════════════════════════════
+// 수의계약 사전협의 (수의계약총량제 시행 2026.11.6.에 따른 방식 변경)
+// 근거: 행정안전부 회계계약제도과-7503(2026.11.3.), 경기도 회계과-38308(2026.11.3.), 화성시 회계과-67542(2026.11.4.)
+// ═══════════════════════════════════════════════════
+var PREHYUP_START = '2026.11.23.(월)';
+// 사전협의 대상 여부: 「지방계약법 시행령」 제30조제1항제2호 1인 견적 수의계약
+// (추정가격 200만원 이상 ~ 2천만원 이하, 여성·장애인·사회적기업 등은 5천만원 이하) · 조달구매 제외
+function getPreHyup(a, o, isJodal) {
+  if (isJodal) return null;
+  var limit = o.has('women') ? 50000000 : 20000000;
+  if (a < 2000000 || a > limit) return null;
+  return { selfManage: a < 5000000 };
+}
+var PREHYUP_HTML =
+  '<div class="dg-label">📌 한 줄 요약</div>' +
+  '<div class="dg-text" style="margin-bottom:10px;">수의계약 과정의 특혜·편중·배제를 막기 위해 <b>수의계약총량제(2026.11.6. 시행)</b>와 함께 사전협의 방식이 바뀌었습니다. 이제 팀장과 개별 협의하지 않고 <b>맞춤형대장관리시스템에 입력 → 팀장 승인</b>을 받은 뒤 회계과에 계약을 의뢰합니다.</div>' +
+  '<div class="dg-label">🔄 절차 변경</div>' +
+  '<table class="dg-table">' +
+  '<tr><th style="white-space:nowrap;">구분</th><th>절차</th></tr>' +
+  '<tr><td style="white-space:nowrap;">현행</td><td>수의계약 유형별(공사·용역·물품) 담당 팀장과 개별 협의 → 회계과 계약 의뢰</td></tr>' +
+  '<tr class="dg-hl"><td style="white-space:nowrap;">변경</td><td><b>맞춤형대장관리시스템에 수의계약 내용 입력 → 계약유형별 담당 팀장 승인 → 회계과 계약 의뢰</b></td></tr>' +
+  '</table>' +
+  '<div class="dg-label" style="margin-top:10px;">🎯 대상</div>' +
+  '<table class="dg-table">' +
+  '<tr><th>구분</th><th>내용</th></tr>' +
+  '<tr><td>대상계약</td><td>「지방계약법 시행령」 제30조제1항제2호 수의계약<br>(추정가격 200만원 ~ 5,000만원, 금액기준 1인 수의계약)<br>※ 여성·장애인·사회적기업 등 포함</td></tr>' +
+  '<tr><td>대상부서</td><td>본청 소속 부서 (직속기관·사업소·일반구·읍면동 제외)</td></tr>' +
+  '<tr><td>적용범위</td><td>회계과에 의뢰하는 수의계약</td></tr>' +
+  '<tr><td style="white-space:nowrap;">일상경비·기금</td><td>계약정보 공유를 위해 맞춤형대장관리시스템에 <b>입력하되 자체 관리</b></td></tr>' +
+  '</table>' +
+  '<div class="dg-label" style="margin-top:10px;">📅 시행시기</div>' +
+  '<div class="dg-text" style="margin-bottom:10px;">' + PREHYUP_START + '부터 등록<br>· 이미 사전협의를 했으나 <b>아직 계약하지 않은 건도 반드시 입력</b></div>' +
+  '<div class="dg-label">📢 결과 공유</div>' +
+  '<div class="dg-text" style="margin-bottom:10px;">사전협의 결과(일상경비·기금 시스템 입력 내용 포함)는 새올에 게시<br>· 경로 : 새올행정 게시판 &gt; 부서별게시판 &gt; 회계과</div>' +
+  '<div class="dg-note">근거 : 행정안전부 회계계약제도과-7503(2026.11.3.), 경기도 회계과-38308(2026.11.3.), 화성시 회계과-67542(2026.11.4.) 「수의계약 사전협의 방식 변경 알림」 · 화성시 본청 기준이며, 다른 기관은 자기 기관 회계부서 안내를 따르세요.</div>';
+
 var QUICKREF = {
   ilsang: {
     title: '① 일상경비란?',
@@ -1289,7 +1326,12 @@ var QUICKREF = {
       '</table>' +
       '<div class="dg-label" style="margin-top:10px;">💰 추정가격 기준 (붙임 매뉴얼)</div>' +
       '<div class="dg-text" style="margin-bottom:10px;">· <b>1인 견적 수의</b> : 추정가격 2천만원 이하 (통상적 수의계약)<br>· <b>2인 이상 견적 소액수의</b> : 2천만원 초과 ~ 일반공사 4억·전문공사 2억·용역물품 1.6억 이하 (화성시 제한)<br>· <b>장애인·여성·사회적·청년창업기업</b> : 1인 수의 추정가격 5천만원 이하</div>' +
-      '<div class="dg-note">금액 한도는 붙임 매뉴얼(화성시 제한 기준) 근거이며, 기관·법령에 따라 다를 수 있어 계약부서 확인 권장.</div>'
+      '<div class="dg-note">금액 한도는 붙임 매뉴얼(화성시 제한 기준) 근거이며, 기관·법령에 따라 다를 수 있어 계약부서 확인 권장.</div>' +
+      '<div class="dg-note" style="color:var(--consult-red);">※ 2026.11.23.부터 1인 견적 수의계약(추정가격 200만원~5천만원)은 회계과 의뢰 전 <b>맞춤형대장관리시스템 사전협의</b>가 필요합니다. → 「⑧ 수의계약 사전협의」 참고</div>'
+  },
+  prehyup: {
+    title: '⑧ 수의계약 사전협의 (2026.11.23.~)',
+    html: PREHYUP_HTML
   },
   jeokga: {
     title: '⑥ 견적서 생략 기준',
@@ -1704,6 +1746,8 @@ function calculate() {
   if (a >= 20000000 && t !== 'goods') alerts.push({ type: 'info', icon: '🪙', text: '<b>추정가격 2천만원 이상</b> — 지역개발공채 매입 必 (부가가치세 제외 금액 기준)' });
   if (o.has('outside')) alerts.push({ type: 'warning', icon: '📍', text: '<b>관외업체</b> — 관외업체 선정 사유서 직접 작성' });
   if (o.has('suuie') || a <= 50000000) alerts.push({ type: 'info', icon: '📋', text: '<b>수의계약 서류</b> — 요청 사유서 + 체결제한 확인서 + 각서 3종 준비' });
+  var preHyup = getPreHyup(a, o, t === 'goods' && state.subtype === 'goods_jodal');
+  if (preHyup) alerts.push({ type: 'consult', icon: '🗂️', text: '<b>수의계약 사전협의 (' + PREHYUP_START + '~)</b> — 맞춤형대장관리시스템 입력 → 계약유형별 담당 팀장 승인 → 회계과 계약 의뢰' + (preHyup.selfManage ? ' · 일상경비·기금 계약이면 입력만 하고 자체 관리' : '') + ' <a href="javascript:void(0)" onclick="showQuickRef(\'prehyup\')" style="color:inherit;">[자세히]</a>' });
   if (alerts.length === 0) alerts.push({ type: 'success', icon: '✅', text: '표준 계약 조건 — 일반 절차로 진행 가능' });
 
   // 사용자가 추가한 주의사항 병합
@@ -1768,7 +1812,7 @@ function renderFlow() {
       '<div class="dg-label">📌 한 줄 요약</div>' +
       '<div class="dg-text" style="margin-bottom:10px;"><b>지출원인행위</b>는 예산을 실제 집행(계약)하겠다고 약속하는 행위입니다. e-호조(이호조)에 등록해야 계약대장 등재·계약 진행이 가능합니다.</div>' +
       '<div class="dg-label">📝 절차 (차세대지방재정)</div>' +
-      '<div class="dg-text" style="margin-bottom:10px;">① 지출품의 결재요청 (지출관리 → 지출품의)<br>② 기안문 작성·결재 (온나라 연계)<br>③ 지출품의 승인내역 등록 → <b>계약대장 등재·원인행위 가능</b><br>④ 계약부서로 계약요청</div>' +
+      '<div class="dg-text" style="margin-bottom:10px;">① 지출품의 결재요청 (지출관리 → 지출품의)<br>② 기안문 작성·결재 (온나라 연계)<br>③ 지출품의 승인내역 등록 → <b>계약대장 등재·원인행위 가능</b><br>④ 계약부서로 계약요청 <span style="color:var(--consult-red);">(1인 견적 수의계약은 맞춤형대장관리시스템 사전협의 승인 후 의뢰 · ' + PREHYUP_START + '~)</span></div>' +
       '<div class="dg-label">💰 지출원인행위 결재권자 (추정금액 기준)</div>' +
       '<table class="dg-table">' +
       '<tr><th>추정금액</th><th>결재권자</th></tr>' +
@@ -1781,6 +1825,11 @@ function renderFlow() {
     { num: 1, name: '사업 기획·품의', desc: '예산 확보·결재', actor: 'me', guide: planGuide },
     { num: 2, name: '원인행위 요청', desc: '이호조 시스템 등록', actor: 'me', guide: causeGuide }
   ];
+  // 수의계약 사전협의 (2026.11.23.~) — 회계과 계약 의뢰 전 단계
+  if (getPreHyup(a, o, t === 'goods' && state.subtype === 'goods_jodal')) {
+    steps.splice(1, 0, { num: '★', name: '수의계약 사전협의', desc: '맞춤형대장 입력·팀장 승인', actor: 'consult',
+      guide: { title: '🗂️ 수의계약 사전협의 (' + PREHYUP_START + '~)', html: PREHYUP_HTML } });
+  }
   // 계약심사 / 일상감사 단계 (붙임 매뉴얼 근거)
   var csThreshold = (t === 'construction') ? 100000000 : (t === 'service') ? 50000000 : 20000000;
   var csWon = (t === 'construction') ? '1억원' : (t === 'service') ? '5천만원' : '2천만원';
@@ -1900,6 +1949,8 @@ var DOC_GUIDE = {
   '사업계획서': { h: '예산·내용·일정·기대효과를 담은 계획서로, 사업시행건의의 근거 자료가 됩니다.', r: '지방재정법 §36(예산의 편성), 지방자치단체 사업예산 운영기준' },
   '견적서': { h: '업체가 제시하는 가격·규격 명세서입니다. 1인 견적 수의계약은 추정가격 2천만원 이하, 2인 이상 견적(소액수의)은 2천만원 초과 시 적용합니다. (여성·장애인기업 등은 1인 수의 5천만원 이하)', r: '지방계약법 시행령 §30(수의계약 견적서 제출) / 붙임 매뉴얼: 1인견적 2천만원 이하, 2인견적 2천만원 초과' },
   '원인행위 요청서': { h: '예산을 실제 지출하기 위해 이호조(e-호조)에 등록하는 지출원인행위 문서입니다.', r: '지방회계법 §24(지출원인행위), 지방자치단체 재무회계규칙' },
+  '수의계약 사전협의 승인(맞춤형대장)': { h: '1인 견적 수의계약(추정가격 200만원~5천만원)은 ' + PREHYUP_START + '부터 맞춤형대장관리시스템에 입력하고 계약유형별 담당 팀장 승인을 받은 뒤 회계과에 계약을 의뢰합니다.', html: PREHYUP_HTML,
+    r: '지방계약법 시행령 §30①2 / 행정안전부 회계계약제도과-7503(2026.11.3.), 경기도 회계과-38308(2026.11.3.), 화성시 회계과-67542(2026.11.4.)' },
   '수의계약 요청 사유서': { h: '경쟁입찰 대신 특정 업체와 수의계약하는 사유를 적어 결재를 받습니다. 특히 추정가격 2천만원 초과 예외적 수의계약 시 사유서 작성이 필요합니다.', r: '지방계약법 §9(수의계약), 시행령 §25(수의계약에 의할 수 있는 경우) / 붙임 매뉴얼: 추정가격 2천만원 초과 예외적 수의계약 시 수의계약사유서' },
   '수의계약 체결제한 여부 확인서': { h: '계약 상대자가 부정당업자·결격사유에 해당하지 않는지 확인하는 서류입니다.', r: '지방계약법 §31(부정당업자 입찰참가자격 제한), 시행령 §92' },
   '수의계약 각서': { h: '결격사유가 없음을 업체가 직접 확약하는 각서입니다.', r: '지방계약법 시행령 §25(수의계약), 행정안전부 예규' },
@@ -2000,6 +2051,9 @@ function renderDocs() {
     stages.pre.docs.push({ name: '사업계획서', desc: '예산·품목·일정 계획', tag: 'required', label: '공통', owner: 'me' });
     stages.pre.docs.push({ name: '원인행위 요청서', desc: '이호조 시스템 등록', tag: 'required', label: '이호조', owner: 'me' });
   } else {
+    if (getPreHyup(a, o, false)) {
+      stages.pre.docs.push({ name: '수의계약 사전협의 승인(맞춤형대장)', desc: '시스템 입력 → 팀장 승인', tag: 'special', label: '11.23~', owner: 'me' });
+    }
     if (isSingleSuuie) {
       stages.pre.docs.push({ name: '수의계약 요청 사유서', desc: '담당-팀장-부서장 결재', tag: 'special', label: '수의', owner: 'me', formId: 'suuie' });
     }
