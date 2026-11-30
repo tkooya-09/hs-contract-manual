@@ -1327,7 +1327,7 @@ var QUICKREF = {
       '<div class="dg-label" style="margin-top:10px;">💰 추정가격 기준 (붙임 매뉴얼)</div>' +
       '<div class="dg-text" style="margin-bottom:10px;">· <b>1인 견적 수의</b> : 추정가격 2천만원 이하 (통상적 수의계약)<br>· <b>2인 이상 견적 소액수의</b> : 2천만원 초과 ~ 일반공사 4억·전문공사 2억·용역물품 1.6억 이하 (화성시 제한)<br>· <b>장애인·여성·사회적·청년창업기업</b> : 1인 수의 추정가격 5천만원 이하</div>' +
       '<div class="dg-note">금액 한도는 붙임 매뉴얼(화성시 제한 기준) 근거이며, 기관·법령에 따라 다를 수 있어 계약부서 확인 권장.</div>' +
-      '<div class="dg-note" style="color:var(--consult-red);">※ 2026.11.23.부터 1인 견적 수의계약(추정가격 200만원~5천만원)은 회계과 의뢰 전 <b>맞춤형대장관리시스템 사전협의</b>가 필요합니다. → 「⑧ 수의계약 사전협의」 참고</div>'
+      '<div class="dg-note" style="color:var(--consult-red);">※ 2026.11.23.부터 본청 부서의 1인 견적 수의계약(추정가격 200만원~5천만원)은 회계과 의뢰 전 <b>맞춤형대장관리시스템 사전협의</b>가 필요합니다. → 「⑧ 수의계약 사전협의」 참고</div>'
   },
   prehyup: {
     title: '⑧ 수의계약 사전협의 (2026.11.23.~)',
@@ -1747,7 +1747,7 @@ function calculate() {
   if (o.has('outside')) alerts.push({ type: 'warning', icon: '📍', text: '<b>관외업체</b> — 관외업체 선정 사유서 직접 작성' });
   if (o.has('suuie') || a <= 50000000) alerts.push({ type: 'info', icon: '📋', text: '<b>수의계약 서류</b> — 요청 사유서 + 체결제한 확인서 + 각서 3종 준비' });
   var preHyup = getPreHyup(a, o, t === 'goods' && state.subtype === 'goods_jodal');
-  if (preHyup) alerts.push({ type: 'consult', icon: '🗂️', text: '<b>수의계약 사전협의 (' + PREHYUP_START + '~)</b> — 맞춤형대장관리시스템 입력 → 계약유형별 담당 팀장 승인 → 회계과 계약 의뢰' + (preHyup.selfManage ? ' · 일상경비·기금 계약이면 입력만 하고 자체 관리' : '') + ' <a href="javascript:void(0)" onclick="showQuickRef(\'prehyup\')" style="color:inherit;">[자세히]</a>' });
+  if (preHyup) alerts.push({ type: 'consult', icon: '🗂️', text: '<b>수의계약 사전협의 (' + PREHYUP_START + '~)</b> — 맞춤형대장관리시스템 입력 → 계약유형별 담당 팀장 승인 → 회계과 계약 의뢰 · <b>본청 부서 대상</b>(직속기관·사업소·일반구·읍면동 제외)' + (preHyup.selfManage ? ' · 일상경비·기금 계약이면 입력만 하고 자체 관리' : '') + ' <a href="javascript:void(0)" onclick="showQuickRef(\'prehyup\')" style="color:inherit;">[자세히]</a>' });
   if (alerts.length === 0) alerts.push({ type: 'success', icon: '✅', text: '표준 계약 조건 — 일반 절차로 진행 가능' });
 
   // 사용자가 추가한 주의사항 병합
@@ -1827,7 +1827,7 @@ function renderFlow() {
   ];
   // 수의계약 사전협의 (2026.11.23.~) — 회계과 계약 의뢰 전 단계
   if (getPreHyup(a, o, t === 'goods' && state.subtype === 'goods_jodal')) {
-    steps.splice(1, 0, { num: '★', name: '수의계약 사전협의', desc: '맞춤형대장 입력·팀장 승인', actor: 'consult',
+    steps.splice(1, 0, { num: '★', name: '수의계약 사전협의', desc: '맞춤형대장 입력·팀장 승인(본청)', actor: 'consult',
       guide: { title: '🗂️ 수의계약 사전협의 (' + PREHYUP_START + '~)', html: PREHYUP_HTML } });
   }
   // 계약심사 / 일상감사 단계 (붙임 매뉴얼 근거)
@@ -2052,7 +2052,7 @@ function renderDocs() {
     stages.pre.docs.push({ name: '원인행위 요청서', desc: '이호조 시스템 등록', tag: 'required', label: '이호조', owner: 'me' });
   } else {
     if (getPreHyup(a, o, false)) {
-      stages.pre.docs.push({ name: '수의계약 사전협의 승인(맞춤형대장)', desc: '시스템 입력 → 팀장 승인', tag: 'special', label: '11.23~', owner: 'me' });
+      stages.pre.docs.push({ name: '수의계약 사전협의 승인(맞춤형대장)', desc: '시스템 입력 → 팀장 승인 (본청 부서)', tag: 'special', label: '11.23~', owner: 'me' });
     }
     if (isSingleSuuie) {
       stages.pre.docs.push({ name: '수의계약 요청 사유서', desc: '담당-팀장-부서장 결재', tag: 'special', label: '수의', owner: 'me', formId: 'suuie' });
