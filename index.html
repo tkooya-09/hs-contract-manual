@@ -241,6 +241,12 @@ body {
   font-size: 14px; line-height: 1;
 }
 .doc-guide-body { padding: 16px 18px; }
+.doc-guide-body { max-height:72vh; overflow-y:auto; }
+#annual-open { border:1px solid #bfdbfe; font:inherit; font-size:12px; font-weight:700; padding:8px; border-radius:6px; cursor:pointer; margin-top:8px; color:#174987; background:#eff6ff; }
+#annual-kind, #annual-amount { margin-bottom:8px; }
+#annual-result { background:#eff6ff; color:#174987; padding:10px; font-weight:700; }
+#annual-result + table caption { padding:6px 0; text-align:left; }
+#annual-result + table th { white-space:nowrap; }
 .dg-section { margin-bottom: 14px; }
 .dg-label {
   font-size: 11.5px; font-weight: 700; color: var(--text);
@@ -902,6 +908,7 @@ body.edit-mode #edit-mode-btn {
         <button class="quick-btn" data-amount="100000000">1억</button>
       </div>
       <div class="method-guide" id="method-guide"></div>
+      <button type="button" id="annual-open" onclick="showFlowGuide('연간지출계획 · 전결 확인', '', annualGuide())">정기지출 · 연간지출계획 전결 확인</button>
     </div>
     <div class="form-row">
       <label class="form-label">네고율 (%) <span style="color:var(--consult-red); font-weight:600; font-size:10px;">※ 계약부서 협의</span></label>
@@ -1372,6 +1379,8 @@ function showQuickRef(key) {
   document.getElementById('doc-guide-body').innerHTML =
     '<div class="dg-section">' + g.html + '</div>' +
     '<div class="dg-foot">※ 본 안내는 이해를 돕기 위한 참고용이며, 관련 법령·기관 회계규칙 및 사안 특성에 따라 달라질 수 있습니다. (2026년 기준)</div>';
+  bindAnnualGuide();
+  document.getElementById('doc-guide-body').scrollTop = 0;
   document.getElementById('doc-guide-overlay').classList.add('active');
 }
 
@@ -1451,6 +1460,8 @@ function showSubtypeGuide(label, tip) {
   document.getElementById('doc-guide-body').innerHTML =
     '<div class="dg-section"><div class="dg-label">📌 쉬운 설명</div><div class="dg-text">' + escapeHtml(tip) + '</div></div>' +
     '<div class="dg-foot">※ 세부유형 분류는 실무 참고용이며, 사안의 특성에 따라 계약부서 협의가 필요할 수 있습니다.</div>';
+  bindAnnualGuide();
+  document.getElementById('doc-guide-body').scrollTop = 0;
   document.getElementById('doc-guide-overlay').classList.add('active');
 }
 
@@ -1775,6 +1786,83 @@ function calculate() {
   updateMethodGuide();
 }
 
+function annualGuide() {
+  return `
+    <div class="dg-section">
+      <div class="dg-label">연간지출계획 · 정기지출 품의</div>
+      <div class="dg-text">법령상 지출 의무가 없고 <b>연 2회 이상 정기적으로</b> 지급하는 보조금·민간위탁금·전출금 등이 대상입니다. 연간지출계획은 시장이 결재합니다.</div>
+      <label for="annual-kind" class="form-label">지출 유형과 계획 상태</label>
+      <select class="form-input" id="annual-kind">
+        <option value="">선택하세요</option>
+        <option value="pending">정기 재량지출 · 시장 결재 전</option>
+        <option value="approved">정기 재량지출 · 시장 결재 완료</option>
+        <option value="changed">정기 재량지출 · 예산 변경 미반영</option>
+        <option value="legal">법정 의무지출</option>
+        <option value="other">기타 · 비정기 지출</option>
+      </select>
+      <div id="annual-field" hidden>
+        <label for="annual-amount" class="form-label">이번 집행품의 금액(원)</label>
+        <input id="annual-amount" class="form-input" inputmode="numeric" placeholder="예) 310,000,000">
+      </div>
+      <div id="annual-result" class="dg-note" role="status"></div>
+      <table class="dg-table">
+        <caption>정기 재량지출은 시장 결재를 받은 계획에 한해 변경 기준 적용</caption>
+        <thead><tr><th>집행품의 금액</th><th>기존</th><th>변경</th></tr></thead>
+        <tbody>
+          <tr><td>5억 원 초과</td><td>시장</td><td>실·국장</td></tr>
+          <tr><td>3억 원 초과 ~ 5억 원 이하</td><td>부시장</td><td>실·국장</td></tr>
+          <tr><td>1억 원 초과 ~ 3억 원 이하</td><td>실·국장</td><td>실·국장</td></tr>
+          <tr><td>1억 원 이하</td><td>과장</td><td>과장</td></tr>
+          <tr><td>법정 의무지출 · 금액 무관</td><td>과장</td><td>과장</td></tr>
+        </tbody>
+      </table>
+      <div class="dg-label">처리 순서와 첨부서류</div>
+      <div class="dg-text"><b>① 주무부서</b>가 연간지출계획에 세부집행표를 포함해 수립하고 시장에게 일괄 보고하여 결재를 받습니다.<br>
+      <b>② 주무부서</b>가 사업부서에 결재사항을 통보합니다.<br>
+      <b>③ 사업부서</b>는 정기지출 집행품의 때마다 <b>연간지출계획 결재문서와 세부집행표</b>를 첨부합니다.<br>
+      조직개편이나 추경으로 예산이 바뀌면 변경사항을 반영해 계획을 다시 수립·보고합니다.</div>
+      <div class="dg-note">화성시 「예산집행품의 연간지출계획 수립 안내」 기준 · <a href="https://www.law.go.kr/ordinInfoP.do?ordinId=2151636" target="_blank" rel="noopener">화성시 회계관리에 관한 규칙 제5조</a> 및 화성시 사무전결 처리 규칙. 지출원인행위 결재선은 별도로 확인하세요.</div>
+    </div>`;
+}
+
+function updateAnnualGuide() {
+  var kind = document.getElementById('annual-kind').value;
+  var field = document.getElementById('annual-field');
+  var input = document.getElementById('annual-amount');
+  field.hidden = kind !== 'approved';
+  if (field.hidden) input.value = '';
+  var row = -1;
+  var message = {
+    '': '지출 유형을 선택하면 결재 절차를 안내합니다.',
+    pending: '시장 결재가 먼저 필요합니다. 변경 전결 기준을 적용하지 마세요.',
+    changed: '변경 예산을 반영해 계획을 다시 수립·보고하고 시장 결재를 확인하세요.',
+    legal: '법정 의무지출은 금액과 관계없이 과장 전결입니다.',
+    other: '연간지출계획 특례 대상이 아닙니다. 해당 업무의 일반 결재 기준을 확인하세요.'
+  }[kind];
+  if (kind === 'legal') row = 4;
+  if (kind === 'approved') {
+    var raw = input.value.trim();
+    var amount = Number(raw.replace(/,/g, ''));
+    if (/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(raw) && Number.isSafeInteger(amount) && amount > 0) {
+      row = amount > 500000000 ? 0 : amount > 300000000 ? 1 : amount > 100000000 ? 2 : 3;
+      message = amount.toLocaleString('ko-KR') + '원 · ' + (row === 3 ? '과장' : '실·국장') + ' 전결 · 결재문서와 세부집행표 첨부';
+    } else message = '이번 품의금액을 1원 이상 정수로 입력하세요.';
+  }
+  document.getElementById('annual-result').textContent = message;
+  document.querySelectorAll('#annual-result + table tbody tr').forEach(function(tr, i) {
+    tr.classList.toggle('dg-hl', row === i);
+  });
+}
+
+function bindAnnualGuide() {
+  var kind = document.getElementById('annual-kind');
+  if (!kind) return;
+  kind.addEventListener('change', updateAnnualGuide);
+  document.getElementById('annual-amount').addEventListener('input', updateAnnualGuide);
+  updateAnnualGuide();
+}
+
+
 function renderFlow() {
   var a = state.amount, t = state.type, o = state.options;
   var typeWord = (t === 'construction') ? '공사' : (t === 'service') ? '용역' : '물품';
@@ -1795,7 +1883,8 @@ function renderFlow() {
       '<div class="dg-text" style="margin-bottom:10px;">사업 추진을 위해 <b>예산을 확보하고 지출품의(예산집행품의)를 결재</b>받는 단계입니다. 모든 계약의 출발점입니다.</div>' +
       '<div class="dg-label">📝 무엇을 하나요?</div>' +
       '<div class="dg-text" style="margin-bottom:10px;">· 사업계획 수립 (목적·내용·사업비·일정)<br>· 예산 확보 및 예산과목 확인<br>· 차세대지방재정 지출품의 결재요청</div>' +
-      '<div class="dg-label">💰 예산집행품의 결재선 (추정금액 기준)</div>' +
+      annualGuide() +
+      '<div class="dg-label">💰 일반 계약 · 예산집행품의 결재선 (추정금액 기준)</div>' +
       '<table class="dg-table">' +
       '<tr><th>추정금액</th><th>공사</th><th>용역·물품</th></tr>' +
       planRow('1억원 이하', '과장', '과장') +
@@ -1804,7 +1893,7 @@ function renderFlow() {
       planRow('10억 초과~20억', '부시장', '시장') +
       planRow('20억 초과', '시장', '시장') +
       '</table>' +
-      '<div class="dg-note">현재 입력 (' + typeWord + ' ' + a.toLocaleString('ko-KR') + '원) → 결재권자 : <b>' + planApprover + '</b> &nbsp;|&nbsp; 실제 결재선은 기관 사무전결규칙에 따라 다를 수 있습니다.</div>'
+      '<div class="dg-note">일반 계약 기준 입력 (' + typeWord + ' ' + a.toLocaleString('ko-KR') + '원) → 결재권자 : <b>' + planApprover + '</b> &nbsp;|&nbsp; 실제 결재선은 기관 사무전결규칙에 따라 다를 수 있습니다.</div>'
   };
   var causeGuide = {
     title: '📋 원인행위 요청',
@@ -1921,6 +2010,8 @@ function showFlowGuide(title, body, htmlBody) {
   document.getElementById('doc-guide-body').innerHTML =
     inner +
     '<div class="dg-foot">※ 금액 기준은 붙임 매뉴얼(2026년 기준)이며, 기관·법령 개정에 따라 달라질 수 있습니다.</div>';
+  bindAnnualGuide();
+  document.getElementById('doc-guide-body').scrollTop = 0;
   document.getElementById('doc-guide-overlay').classList.add('active');
 }
 
@@ -1931,7 +2022,8 @@ var DOC_GUIDE = {
   '사업시행건의(결재선)': { h: '이 사업을 왜·어떻게 추진할지 정리해 결재를 받는 모든 계약의 출발 문서입니다.', html:
     '<div class="dg-label">📌 한 줄 요약</div>' +
     '<div class="dg-text" style="margin-bottom:12px;">이 사업을 왜·어떻게 추진할지 정리해 결재를 받는 <b>모든 계약의 출발 문서</b>입니다.</div>' +
-    '<div class="dg-label">💰 결재선 (예산집행품의 시 · 추정금액 기준)</div>' +
+    annualGuide() +
+    '<div class="dg-label">💰 일반 계약 · 결재선 (예산집행품의 시 · 추정금액 기준)</div>' +
     '<table class="dg-table">' +
     '<tr><th>추정금액</th><th>공사</th><th>용역·물품</th></tr>' +
     '<tr><td>1억원 이하</td><td>과장</td><td>과장</td></tr>' +
@@ -2289,6 +2381,8 @@ function showDocGuide(name) {
   document.getElementById('doc-guide-body').innerHTML =
     inner +
     '<div class="dg-foot">※ 근거 규정은 이해를 돕기 위한 참고용이며, 관련 법령 개정 및 기관 지침에 따라 달라질 수 있습니다. (2026년 기준)</div>';
+  bindAnnualGuide();
+  document.getElementById('doc-guide-body').scrollTop = 0;
   document.getElementById('doc-guide-overlay').classList.add('active');
 }
 
